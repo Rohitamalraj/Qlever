@@ -9,3 +9,8 @@ node_modules/
 *.log
 contracts/cache/
 contracts/out/
+
+# video production (kept local)
+video/
+demo-vo/
+assets/*.mp4
