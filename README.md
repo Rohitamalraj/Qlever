@@ -27,7 +27,12 @@ reverts. Closing uses the same reveal and pays collateral ± PnL.
 cd contracts && forge test                     # contract tests
 cd services && npm i && npm test               # envelope tests
 cd frontend && cp .env.example .env.local && npm i && npm run build && npm start
+cd services && ./start-services.sh             # price reporter + Keeper together
 ```
+
+Every open, close and liquidation links to its transaction on the
+[QoreChain explorer](https://dashboard.qorechain.io/explorer), where only the commitment hash and collateral are visible.
+See [DEMO.md](DEMO.md) for a walkthrough.
 
 ## Trade-offs (MVP)
 
