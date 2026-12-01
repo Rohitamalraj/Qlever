@@ -63,10 +63,15 @@ export function CandlestickChart({
       }
     }
 
-    window.addEventListener('resize', handleResize)
+    // Container can change size without a window resize (layout settling, panel toggles)
+    const ro = new ResizeObserver(() => {
+      handleResize()
+      chartRef.current?.timeScale().fitContent()
+    })
+    ro.observe(chartContainerRef.current)
 
     return () => {
-      window.removeEventListener('resize', handleResize)
+      ro.disconnect()
       chart.remove()
     }
   }, [])
@@ -82,6 +87,7 @@ export function CandlestickChart({
         close: d.close,
       }))
       seriesRef.current.setData(formattedData)
+      chartRef.current?.timeScale().fitContent()
     }
   }, [data])
 

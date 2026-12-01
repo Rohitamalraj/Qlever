@@ -97,7 +97,7 @@ export default function SipPage() {
       <div className="container mx-auto px-4 py-8 space-y-6">
         <div className="border border-foreground/10 p-3 font-mono text-[10px] text-muted-foreground leading-relaxed">
           Plans are saved in this browser and execute while this page is open, because each run needs your wallet to confirm and to unlock your seal keys.
-          They are not run by a server. Positions settle principal-only in this MVP.
+          They are not run by a server. Each run is sealed with ML-KEM-1024 like any trade, and settles with PnL when you close it.
         </div>
 
         <PortfolioSipSection plans={plans} plansLoaded={isLoaded} prices={prices} />

@@ -47,7 +47,7 @@ export default function KeeperPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/10 border border-foreground/10">
           {[
             ["Markets with a fresh oracle price", `${Object.values(oracles).filter(Boolean).length} / ${Object.keys(oracles).length}`],
-            ["Live quotes (CoinGecko)", prices.sAAPL.price ? "online" : "—"],
+            ["Live quotes (Finnhub)", prices.sAAPL.price ? "online" : "—"],
             ["Open positions", pool ? pool.openCount.toString() : "—"],
             ["Wallet role", isKeeperWallet ? "Keeper ✓" : address ? "Not the Keeper wallet" : "Not connected"],
           ].map(([k, v]) => (
