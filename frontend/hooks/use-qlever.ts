@@ -139,7 +139,19 @@ export interface TraderPosition {
   openedAt: number; // unix s
   returned: bigint | null; // payout when closed by the trader
   fields: PositionFields | null; // null until decrypted client-side
+  openTx: Hex | null;
+  closeTx: Hex | null; // close or liquidation tx
 }
+
+/** QoreChain explorer link for an EVM transaction hash. */
+export const explorerTx = (hash: string) => `https://dashboard.qorechain.io/explorer/tx/${hash}`;
+
+const txToast = (msg: string, hash: Hex) =>
+  toast.success(msg, {
+    duration: 20_000,
+    description: `${hash.slice(0, 10)}…${hash.slice(-8)}`,
+    action: { label: "View on explorer ↗", onClick: () => window.open(explorerTx(hash), "_blank", "noopener") },
+  });
 
 /** Realized result in wei: payout minus collateral for a close; the whole collateral for a liquidation. */
 export const realizedOf = (p: TraderPosition): bigint | null =>
@@ -170,15 +182,16 @@ export function useTraderPositions() {
 
   const refresh = useCallback(async (k: SealKeyPair | null = keys) => {
     if (!client || !address || !isDeployed()) return;
-    type L = { args: Record<string, unknown> };
+    type L = { args: Record<string, unknown>; transactionHash: Hex };
     const pc = client as unknown as PublicClient;
     const [opened, closed, liquidated] = await Promise.all([
       getEventsSince<L>(pc, { address: CONTRACTS.vault, abi: vaultAbi, eventName: "PositionOpened", args: { trader: address } }, FROM_BLOCK),
       getEventsSince<L>(pc, { address: CONTRACTS.vault, abi: vaultAbi, eventName: "PositionClosed" }, FROM_BLOCK),
       getEventsSince<L>(pc, { address: CONTRACTS.vault, abi: vaultAbi, eventName: "PositionLiquidated" }, FROM_BLOCK),
     ]);
-    const closedBy = new Map(closed.map((l) => [(l.args as { id: bigint }).id, l.args as { id: bigint; returned: bigint; forfeited: boolean }]));
-    const liquidatedIds = new Set(liquidated.map((l) => (l.args as { id: bigint }).id));
+    const closedBy = new Map(closed.map((l) => [(l.args as { id: bigint }).id, { ...(l.args as { id: bigint; returned: bigint; forfeited: boolean }), tx: l.transactionHash }]));
+    const liquidatedTx = new Map(liquidated.map((l) => [(l.args as { id: bigint }).id, l.transactionHash]));
+    const liquidatedIds = new Set(liquidatedTx.keys());
     const rows = await Promise.all(opened.map(async (l) => {
       const { id, collateral, commitment, envelope } = l.args as { id: bigint; collateral: bigint; commitment: Hex; envelope: Hex };
       const [, , , openedAt, open] = await client.readContract({ address: CONTRACTS.vault, abi: vaultAbi, functionName: "positions", args: [id] });
@@ -186,7 +199,7 @@ export function useTraderPositions() {
       if (k) { try { fields = openEnvelope(envelope, commitment, k); } catch {} }
       const c = closedBy.get(id);
       const status: PositionStatus = open ? "open" : liquidatedIds.has(id) || c?.forfeited ? "liquidated" : "closed";
-      return { id, collateral, commitment, open, status, openedAt: Number(openedAt), returned: c && !c.forfeited ? c.returned : null, fields } satisfies TraderPosition;
+      return { id, collateral, commitment, open, status, openedAt: Number(openedAt), returned: c && !c.forfeited ? c.returned : null, fields, openTx: l.transactionHash ?? null, closeTx: liquidatedTx.get(id) ?? c?.tx ?? null } satisfies TraderPosition;
     }));
     setPositions(rows.sort((x, y) => Number(y.id - x.id)));
   }, [client, address, keys]);
@@ -215,7 +228,7 @@ export function useTraderPositions() {
         args: [commitment, envelope], value: parseEther(p.collateral),
       });
       await client.waitForTransactionReceipt({ hash });
-      toast.success("Position opened. On-chain: commitment hash only.");
+      txToast("Position opened. On-chain: commitment hash only.", hash);
       await refresh(k);
       return true;
     } catch (e) {
@@ -234,7 +247,7 @@ export function useTraderPositions() {
       });
       const rcpt = await client.waitForTransactionReceipt({ hash });
       if (rcpt.status !== "success") throw new Error("close reverted");
-      toast.success("Position closed: reveal verified against the commitment.");
+      txToast("Position closed: reveal verified against the commitment.", hash);
       await refresh();
     } catch (e) {
       toast.error(errText(e));
