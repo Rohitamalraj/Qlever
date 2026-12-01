@@ -9,6 +9,7 @@
 Confidential leveraged trading of synthetic US stocks on **QoreChain**, with every position sealed in the browser by
 post-quantum cryptography. The chain sees only a hash.
 
+[![Live app](https://img.shields.io/badge/Live%20app-qlever--five.vercel.app-0F766E?logo=vercel)](https://qlever-five.vercel.app/)
 [![Demo video](https://img.shields.io/badge/Demo-YouTube-red?logo=youtube)](https://youtu.be/GVhbJPK2Asg)
 ![Network](https://img.shields.io/badge/QoreChain-testnet%20(diana)-0F766E)
 ![ML-KEM-1024](https://img.shields.io/badge/ML--KEM--1024-FIPS%20203-1C1A17)
@@ -17,7 +18,7 @@ post-quantum cryptography. The chain sees only a hash.
 
 *Built for the QoreChain **Build Before Q-Day** hackathon · Encrypted Apps track*
 
-▶️ **[Watch the demo (4 min)](https://youtu.be/GVhbJPK2Asg)**
+🌐 **[Try it live](https://qlever-five.vercel.app/)** · ▶️ **[Watch the demo (4 min)](https://youtu.be/GVhbJPK2Asg)**
 
 </div>
 
@@ -27,6 +28,7 @@ post-quantum cryptography. The chain sees only a hash.
 
 - [The problem](#the-problem)
 - [The solution](#the-solution)
+- [Try it live](#try-it-live)
 - [Demo](#demo)
 - [Features](#features)
 - [Architecture](#architecture)
@@ -73,6 +75,27 @@ to two recipients only, the trader and the liquidation Keeper. Only a `keccak256
   reveal against the stored commitment and checks it against the signed oracle price, so a fabricated reveal reverts.
 - **Losses are bounded.** A loss never exceeds the collateral. Profits are paid only from the pool of forfeited
   collateral, so the vault can never owe more than it holds.
+
+## Try it live
+
+**Live app: https://qlever-five.vercel.app/** (QoreChain testnet)
+
+1. **Add QoreChain testnet to MetaMask:** network name `QoreChain Testnet`, RPC `https://evm-testnet.qore.host`,
+   chain ID `9800`, symbol `QOR`.
+2. **Get test QOR** from the [QoreChain faucet](https://dashboard.qorechain.io/faucet) (100 QOR per 24 h).
+3. **Open the app → Trade → Connect wallet.**
+4. **Verify:** click *Verify* in the top bar. The tier oracle scores your wallet's on-chain activity, and you claim
+   the signed tier on-chain. A fresh wallet is usually tier 0–1 (up to 2x).
+5. **Trade:** pick a stock, enter collateral, choose long or short, then *Seal & open*. Use the toast's
+   *View on explorer* link to check that the chain holds only a hash and your collateral.
+6. **Decrypt and close:** in *Positions*, click *Decrypt my positions* (one free signature), then *Close*.
+7. **Explore:** *Portfolio* for PnL and history, *DCA* for recurring sealed buys, *Keeper* for oracle status.
+
+> **Service availability.** The website is hosted on Vercel. The signed price reporter and the Keeper are off-chain
+> services run by the team. Opening or closing a position needs a fresh on-chain price (at most 5 minutes old). If
+> you see "No fresh on-chain price", the reporter is offline: the [demo video](https://youtu.be/GVhbJPK2Asg) shows the
+> full flow, including a real Keeper liquidation. US stock prices move only during NYSE hours; outside them the
+> oracle holds the last close.
 
 ## Demo
 
