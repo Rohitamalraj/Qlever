@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react'
 import { Loader2, Unlock } from 'lucide-react'
 import { useQorUsd, fmtUsd } from '@/hooks/use-qor-usd'
 import { TokenLogo } from '@/components/ui/token-logo'
+import { TxLink } from '@/components/ui/tx-link'
 import { enrich, fmtPrice, fmtQor } from '@/lib/position-math'
 import type { AssetSymbol } from '@/lib/assets'
 import type { TraderPosition } from '@/hooks/use-qlever'
@@ -45,8 +46,8 @@ export function PositionsPanel({ positions, marks, unlocked, onUnlock, onClosePo
           ))}
         </div>
         {isConnected && !unlocked && positions.length > 0 && (
-          <button onClick={onUnlock} className="flex items-center gap-1.5 px-3 py-1 font-mono text-[10px] border border-foreground/20 hover:bg-foreground/5">
-            <Unlock className="w-3 h-3" /> Decrypt my positions
+          <button onClick={onUnlock} className="flex items-center gap-2 px-4 py-2 font-mono text-xs bg-foreground text-background hover:bg-foreground/90 transition-colors">
+            <Unlock className="w-3.5 h-3.5" /> Decrypt my positions
           </button>
         )}
       </div>
@@ -77,6 +78,7 @@ export function PositionsPanel({ positions, marks, unlocked, onUnlock, onClosePo
                     <div className="flex flex-col">
                       <span className="font-mono text-xs">#{e.id.toString()} {e.ticker ? `${e.ticker}/USD` : 'Sealed asset'}</span>
                       <span className={`font-mono text-[10px] ${e.direction === 'LONG' ? 'text-green-700' : e.direction === 'SHORT' ? 'text-red-600' : 'text-muted-foreground'}`}>{e.direction}</span>
+                      <TxLink hash={raw.openTx} label="Open tx" />
                     </div>
                   </div>
                   <div className="flex items-center justify-end font-mono text-xs">{e.size === null ? sealed : <div className="flex flex-col items-end"><span>{fmtQor(e.size)} QOR</span><span className="text-[10px] text-muted-foreground">{fmtUsd(e.size, qorUsd)}</span></div>}</div>
@@ -125,13 +127,13 @@ export function PositionsPanel({ positions, marks, unlocked, onUnlock, onClosePo
               <div>POSITION</div><div className="text-right">LEV</div><div className="text-right">COLLATERAL</div><div className="text-right">RESULT</div><div className="text-right">STATUS</div>
             </div>
             <div className="flex-1 overflow-y-auto">
-              {history.map(({ e }) => (
+              {history.map(({ raw, e }) => (
                 <div key={e.id.toString()} className="grid grid-cols-[1.5fr_0.8fr_1fr_1fr_1.2fr] gap-2 px-4 py-3 border-b border-foreground/10 font-mono text-xs">
                   <div className="flex items-center gap-2"><TokenLogo ticker={e.asset ?? 's?'} size="sm" />#{e.id.toString()} {e.ticker ? `${e.ticker} ${e.direction}` : 'Sealed'}</div>
                   <div className="text-right">{e.leverage === null ? '—' : `${e.leverage}x`}</div>
                   <div className="text-right">{fmtQor(e.collateral)} QOR <span className="text-muted-foreground text-[10px]">{fmtUsd(e.collateral, qorUsd)}</span></div>
                   <div className={`text-right ${e.realized === null ? 'text-muted-foreground' : e.realized >= 0 ? 'text-green-700' : 'text-red-600'}`}>{e.realized === null ? '—' : `${e.realized >= 0 ? '+' : ''}${fmtQor(e.realized)} QOR`}</div>
-                  <div className={`text-right ${e.status === 'liquidated' ? 'text-red-600' : 'text-muted-foreground'}`}>{e.status === 'liquidated' ? 'LIQUIDATED' : 'CLOSED'}</div>
+                  <div className={`text-right ${e.status === 'liquidated' ? 'text-red-600' : 'text-muted-foreground'}`}><div>{e.status === 'liquidated' ? 'LIQUIDATED' : 'CLOSED'}</div><div className="flex justify-end gap-2"><TxLink hash={raw.openTx} label="Open" /><TxLink hash={raw.closeTx} label={e.status === 'liquidated' ? 'Liq.' : 'Close'} /></div></div>
                 </div>
               ))}
             </div>
