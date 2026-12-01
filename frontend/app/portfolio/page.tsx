@@ -4,10 +4,11 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useAccount, useBalance } from "wagmi";
 import { formatEther } from "viem";
-import { Loader2 } from "lucide-react";
+import { Loader2, Unlock } from "lucide-react";
 import { useQorUsd, fmtUsd } from "@/hooks/use-qor-usd";
 import { AppNav } from "@/components/app/app-nav";
 import { TokenLogo } from "@/components/ui/token-logo";
+import { TxLink } from "@/components/ui/tx-link";
 import { useAssetQuotes } from "@/hooks/use-asset-quotes";
 import { useChainState, useTier, useTraderPositions } from "@/hooks/use-qlever";
 import { ASSETS, type AssetSymbol } from "@/lib/assets";
@@ -98,10 +99,16 @@ export default function PortfolioPage() {
           ))}
         </div>
         {hasSealed && (
-          <p className="text-[10px] font-mono text-muted-foreground mb-6">
-            ⚠ Some positions are still sealed. Totals above only include positions you have decrypted.{" "}
-            {!trader.keys && <button onClick={trader.unlock} className="underline hover:text-foreground">Decrypt my positions</button>}
-          </p>
+          <div className="flex flex-wrap items-center gap-4 border border-foreground/10 bg-foreground/[0.02] p-4 mb-6">
+            {!trader.keys && (
+              <button onClick={trader.unlock} className="flex items-center gap-2 px-5 py-2.5 bg-foreground text-background font-mono text-sm hover:bg-foreground/90 transition-colors">
+                <Unlock className="w-4 h-4" /> Decrypt my positions
+              </button>
+            )}
+            <p className="text-xs font-mono text-muted-foreground">
+              Some positions are still sealed. Totals above only include positions you have decrypted. Decrypting asks for a free signature; nothing is sent on-chain.
+            </p>
+          </div>
         )}
 
         <div className="border border-foreground/10 p-4 mb-8 bg-foreground/[0.02]">
@@ -140,7 +147,7 @@ export default function PortfolioPage() {
               ) : (
                 open.map(({ raw, e }) => (
                   <div key={e.id.toString()} className="grid grid-cols-8 gap-4 p-4 border-b border-foreground/10 hover:bg-foreground/[0.02] items-center">
-                    <div className="flex items-center gap-2"><TokenLogo ticker={e.asset ?? "s?"} size="sm" /><span className="font-mono text-xs">#{e.id.toString()} {e.ticker ?? "Sealed"}</span></div>
+                    <div className="flex items-center gap-2"><TokenLogo ticker={e.asset ?? "s?"} size="sm" /><div className="flex flex-col"><span className="font-mono text-xs">#{e.id.toString()} {e.ticker ?? "Sealed"}</span><TxLink hash={raw.openTx} label="Open tx" /></div></div>
                     <div>
                       {e.direction === "SEALED" ? <span className="font-mono text-xs px-2 py-0.5 bg-foreground/10 text-muted-foreground">Sealed</span> : (
                         <span className={`font-mono text-xs px-2 py-0.5 ${e.direction === "LONG" ? "bg-green-700/10 text-green-700" : "bg-red-600/10 text-red-600"}`}>{e.direction} {e.leverage}x</span>
@@ -174,14 +181,14 @@ export default function PortfolioPage() {
               {history.length === 0 ? (
                 <div className="p-12 text-center text-muted-foreground font-mono text-sm">No closed trades yet</div>
               ) : (
-                history.map(({ e }) => (
+                history.map(({ raw, e }) => (
                   <div key={e.id.toString()} className="grid grid-cols-6 gap-4 p-4 border-b border-foreground/10 font-mono text-xs items-center">
                     <div className="text-muted-foreground">{e.openedAt ? new Date(e.openedAt * 1000).toLocaleDateString() : "—"}</div>
                     <div>#{e.id.toString()} {e.ticker ?? "Sealed"}</div>
                     <div>{e.direction === "SEALED" ? "Sealed" : `${e.direction} ${e.leverage}x`}</div>
                     <div>{fmtQor(e.collateral)} QOR</div>
                     <div className={e.realized === null ? "text-muted-foreground" : tone(e.realized)}>{e.realized === null ? "—" : `${signed(e.realized)} QOR`}</div>
-                    <div className={e.status === "liquidated" ? "text-red-600" : "text-muted-foreground"}>{e.status === "liquidated" ? "LIQUIDATED" : "CLOSED"}</div>
+                    <div className={e.status === "liquidated" ? "text-red-600" : "text-muted-foreground"}><div>{e.status === "liquidated" ? "LIQUIDATED" : "CLOSED"}</div><div className="flex gap-2"><TxLink hash={raw.openTx} label="Open" /><TxLink hash={raw.closeTx} label={e.status === "liquidated" ? "Liq." : "Close"} /></div></div>
                   </div>
                 ))
               )}
