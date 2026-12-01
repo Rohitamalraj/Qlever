@@ -9,6 +9,7 @@ import dynamic from "next/dynamic";
 import { useAccount, useBalance } from "wagmi";
 import { useTier } from "@/hooks/use-qlever";
 import { tierLabel } from "@/lib/qlever";
+import { QleverLogo } from "@/components/ui/qlever-logo";
 
 const VerifyIdentityModal = dynamic(
   () => import("@/components/dashboard/verify-identity-modal").then((m) => m.VerifyIdentityModal),
@@ -73,6 +74,7 @@ export function AppNav() {
         >
           <div className={`flex items-center justify-between transition-all duration-500 px-6 lg:px-8 ${isLandingPage && isScrolled ? "h-14" : "h-16"}`}>
             <Link href="/" className="flex items-center gap-2">
+              <QleverLogo size={28} />
               <span className="font-display text-xl tracking-tight">Qlever</span>
               <span className="text-muted-foreground font-mono text-[10px] mt-0.5">PQ-SEALED</span>
             </Link>

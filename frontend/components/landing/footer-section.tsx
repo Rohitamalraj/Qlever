@@ -1,4 +1,5 @@
 "use client";
+import { QleverLogo } from "@/components/ui/qlever-logo";
 
 import { ArrowUpRight } from "lucide-react";
 import { AnimatedWave } from "./animated-wave";
@@ -37,6 +38,7 @@ export function FooterSection() {
           <div className="grid grid-cols-2 md:grid-cols-5 gap-10 lg:gap-8">
             <div className="col-span-2">
               <Link href="/" className="inline-flex items-center gap-2 mb-6">
+                <QleverLogo size={32} />
                 <span className="text-2xl font-display">Qlever</span>
                 <span className="text-xs text-muted-foreground font-mono">PQ-SEALED</span>
               </Link>
